@@ -1,0 +1,16 @@
+name: TypeScript
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit
+      - run: node node_modules/typescript/bin/tsc --strict --noEmit --target es2020 --module esnext --moduleResolution bundler --lib es2020 extensions/*/index.ts

@@ -1,0 +1,6 @@
+{
+  "name": "layers-function-project",
+  "private": true,
+  "scripts": { "test": "layers functions check" },
+  "devDependencies": { "typescript": "5.9.3" }
+}
