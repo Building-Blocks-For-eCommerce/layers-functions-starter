@@ -19,7 +19,7 @@ layers functions check
 layers functions dev
 ```
 
-Work in `extensions/title`. Edit `input.graphql` to select product fields, `schema.json` to describe the result and `index.ts` to implement the synchronous named export `main`. Keep imports local. The hosted compiler disallows loops, recursion, async code and network calls. Use array methods for iteration.
+Work in `extensions/title`. Set `type = "calculated_attribute"` and `code = "title"` in `layers.function.toml`. The type selects the Function contract. For a new attribute, the code becomes `calculated.title`. Edit `input.graphql` to select product fields, `schema.json` to describe the result and `index.ts` to implement the synchronous named export `main`. Keep imports local. The hosted compiler disallows loops, recursion, async code and network calls. Use array methods for iteration.
 
 `layers functions typegen` generates `generated.d.ts` from the selected fields and output schema. The offline sample schema covers common fields. Download the store schema for metafields, analytics and additional product fields. A missing product value can be null. A one-field output is a scalar. Multiple fields return an object.
 
@@ -28,11 +28,11 @@ Work in `extensions/title`. Edit `input.graphql` to select product fields, `sche
 ```sh
 layers functions run --input extensions/title/fixtures/example.input.json
 layers functions build
-layers generate function sale_badge
-layers functions check --function sale_badge
+layers generate function sale_badge --type calculated_attribute
+layers functions check --code sale_badge
 ```
 
-After generating a second extension, pass `--function HANDLE` on every extension command. The handle in `layers.function.toml` identifies the extension even if you move its directory.
+After generating a second extension, pass `--code CODE` on every extension command. The code in `layers.function.toml` identifies the extension even if you move its directory.
 
 ## Connect a store
 
@@ -42,22 +42,22 @@ Hosted commands require a deployment of the Layers developer API. Sign in with a
 layers login
 layers stores
 layers functions list --store "$STORE"
-layers functions link --store "$STORE" --id "$FUNCTION_ID" --function title
-layers functions schema --function title
-layers functions typegen --function title
-layers functions test --products tee,hoodie --function title
+layers functions link --store "$STORE" --id "$FUNCTION_ID" --code title
+layers functions schema --code title
+layers functions typegen --code title
+layers functions test --products tee,hoodie --code title
 ```
 
-For a new Function, use `layers functions create --store "$STORE" --function title --yes` in place of link. It creates an inactive attribute. Review the linked identifiers in the manifest before committing. Keep downloaded schemas, credentials and real store data out of Git. Product tests resolve up to five product handles or IDs and run local code. Use synthetic data in committed fixtures.
+For a new Function, use `layers functions create --store "$STORE" --code title --yes` in place of link. It creates an inactive attribute. Review the linked identifiers in the manifest before committing. Keep downloaded schemas, credentials and real store data out of Git. Product tests resolve up to five product handles or IDs and run local code. Use synthetic data in committed fixtures.
 
 ## Stage, preview and release
 
 ```sh
-layers functions deploy --function title --wait
-layers functions versions list --function title
-layers functions versions show "$VERSION" --function title
-layers functions preview --function title --version "$VERSION" --products tee,hoodie
-layers functions release --function title --version "$VERSION"
+layers functions deploy --code title --wait
+layers functions versions list --code title
+layers functions versions show "$VERSION" --code title
+layers functions preview --code title --version "$VERSION" --products tee,hoodie
+layers functions release --code title --version "$VERSION"
 ```
 
 Deploy stages one immutable version and returns its ID. Preview runs the hosted version on store products. Local JavaScript tests can differ from hosted execution. Review server diagnostics, timing and input/output sizes before promotion. The source budget is 64 KiB and the hosted artifact budget is 8 MiB. Local checks use a 4 MiB input budget, a 64 KiB output budget and a two-second timeout. The runtime does not expose instruction counts.
@@ -65,9 +65,9 @@ Deploy stages one immutable version and returns its ID. Preview runs the hosted 
 The first release command prints the proposed diff and exits without publishing. Confirm with the current ID from version history, or `none` for the first release. Releasing changes live product computation. A stale current ID stops the update.
 
 ```sh
-layers functions release --function title --version "$VERSION" --expected-current "$CURRENT" --yes
-layers functions versions diff "$PREVIOUS" "$VERSION" --function title
-layers functions rollback --function title --version "$PREVIOUS" --expected-current "$VERSION" --yes
+layers functions release --code title --version "$VERSION" --expected-current "$CURRENT" --yes
+layers functions versions diff "$PREVIOUS" "$VERSION" --code title
+layers functions rollback --code title --version "$PREVIOUS" --expected-current "$VERSION" --yes
 ```
 
 For CI, use a scoped service account with `LAYERS_CLIENT_ID` and `LAYERS_CLIENT_SECRET` from your secret store. Pass `--json` for machine-readable errors. Successful data responses use JSON. Progress goes to stderr. Browser login stores credentials in the system keyring. `layers logout` clears local tokens.

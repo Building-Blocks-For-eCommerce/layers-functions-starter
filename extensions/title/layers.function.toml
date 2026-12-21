@@ -1,1 +1,2 @@
-handle = "title"
+type = "calculated_attribute"
+code = "title"
