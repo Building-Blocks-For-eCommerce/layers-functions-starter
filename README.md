@@ -1,23 +1,33 @@
-# Layers Function starter
+# Your first Layers Function
 
-Build a calculated product attribute with TypeScript. The example turns `"  Cotton tee  "` into `"COTTON TEE"`. One repository can hold multiple independent Functions.
+Turn a product title like `"  Cotton tee  "` into `"COTTON TEE"`. A missing title returns an empty string. The starter includes examples for one product, a batch and a missing value.
 
-## Start locally
+## Run it with Node.js
 
-Install Git and Node.js 22 with npm. The `layers` CLI is currently in private beta. This repository contains the starter only. You can check the example types without a CLI installation.
+Use Node.js 22 and npm. From a trusted checkout, run these commands. No store, CLI or API credentials are needed.
 
 ```sh
 npm ci --ignore-scripts
-node node_modules/typescript/bin/tsc --strict --noEmit --target es2020 --module esnext --moduleResolution bundler --lib es2020 extensions/*/index.ts
+npm run typecheck
+npm run example
 ```
 
-With the beta CLI installed, run the following in your checkout.
+The example compiles the title Function and checks its outputs against JSON files. Try changing `extensions/title/text.ts` to lowercase the title. Run the example again to see which expectations fail, then change the expected values or restore the original behavior. Node runs your code with your local permissions.
+
+## Develop with the Layers CLI
+
+With Git and `layers` installed, run these from the project root. Use Ctrl+C to stop the watcher.
 
 ```sh
 layers doctor
-layers functions check
-layers functions dev
+npm test
+layers functions benchmark --code title --iterations 10
+layers functions dev --code title
 ```
+
+`npm test` runs `layers functions check --all`. For CI use `layers functions check --all --json`. The CLI checks every extension, including fixtures and generated types. The Node example only checks the bundled title sample. Update or remove the example script and workflow step if you rename that sample.
+
+## Change the contract
 
 Work in `extensions/title`. Set `type = "calculated_attribute"` and `code = "title"` in `layers.function.toml`. The type selects the Function contract. For a new attribute, the code becomes `calculated.title`. Edit `input.graphql` to select product fields, `schema.json` to describe the result and `index.ts` to implement the synchronous named export `main`. Keep imports local. The hosted compiler disallows loops, recursion, async code and network calls. Use array methods for iteration.
 
@@ -36,27 +46,39 @@ After generating a second extension, pass `--code CODE` on every extension comma
 
 ## Connect a store
 
-Hosted commands require a deployment of the Layers developer API. Sign in with an account that can edit attributes. Use the store UUID returned by `stores`.
+Replace the store handle and product handle with your own. Select **Manage** for the store during browser login to work with source and deployments.
 
 ```sh
-layers login
+STORE=your-store
+PRODUCT=your-product
+layers login --store "$STORE"
 layers stores
 layers functions list --store "$STORE"
-layers functions link --store "$STORE" --id "$FUNCTION_ID" --code title
-layers functions schema --code title
-layers functions typegen --code title
-layers functions test --products tee,hoodie --code title
 ```
 
-For a new Function, use `layers functions create --store "$STORE" --code title --yes` in place of link. It creates an inactive attribute. Review the linked identifiers in the manifest before committing. Keep downloaded schemas, credentials and real store data out of Git. Product tests resolve up to five product handles or IDs and run local code. Use synthetic data in committed fixtures.
+Choose **one** way to connect.
+
+- To create a new inactive attribute, run `layers functions create --store "$STORE" --code title --yes`.
+- To connect this sample to an existing Function, set `FUNCTION_ID` to an ID from the list and run `layers functions link --store "$STORE" --id "$FUNCTION_ID" --code title`.
+- To start from deployed source instead, run `layers functions pull --store "$STORE" --id "$FUNCTION_ID" --code imported`. Use `--code imported` below and review the downloaded JavaScript before running it.
+
+```sh
+layers functions schema --code title
+layers functions typegen --code title
+layers functions test --code title --products "$PRODUCT" --record
+layers functions test --code title
+```
+
+Point GraphQL tooling at `extensions/title/.layers/schema.graphql`. Product tests run local code with up to five product handles or IDs. Recordings and store schemas stay in ignored `.layers/` directories. Keep committed fixtures synthetic. Review the linked identifiers before committing. If you have a live version, run `layers functions diff --code title` before deploying.
 
 ## Stage, preview and release
 
 ```sh
 layers functions deploy --code title --wait
 layers functions versions list --code title
+# Set VERSION to the staged ID from deploy or versions list.
 layers functions versions show "$VERSION" --code title
-layers functions preview --code title --version "$VERSION" --products tee,hoodie
+layers functions preview --code title --version "$VERSION" --products "$PRODUCT"
 layers functions release --code title --version "$VERSION"
 ```
 
@@ -67,6 +89,7 @@ The first release command prints the proposed diff and exits without publishing.
 ```sh
 layers functions release --code title --version "$VERSION" --expected-current "$CURRENT" --yes
 layers functions versions diff "$PREVIOUS" "$VERSION" --code title
+# Only run the following command if you intend to roll back.
 layers functions rollback --code title --version "$PREVIOUS" --expected-current "$VERSION" --yes
 ```
 
